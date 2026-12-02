@@ -36,15 +36,15 @@ html[lang="zh"] a {
     --line-height-normal: 1.7;
     --line-height-small: 1.2;
 
-    --bg: #f4f6fb;
+    --bg: #f4f8ef;
     --card: #ffffff;
-    --card-hover: #eef2f8;
-    --text: #3f4259;
-    --muted: #6c6f85;
-    --border: #d8dce8;
-    --primary: #1e66f5;
-    --primary-rgb: 30, 102, 245;
-    --border-rgb: 216, 220, 232;
+    --card-hover: #e2efd9;
+    --text: #223b2e;
+    --muted: #526655;
+    --border: #d0ddca;
+    --primary: #205c40;
+    --primary-rgb: 32, 92, 64;
+    --border-rgb: 208, 221, 202;
 
     --container-max-width: 1180px;
     --container-normal-width: 800px;
@@ -353,6 +353,15 @@ body:not(.user-is-tabbing) a:focus {
     background: var(--primary);
     color: #fff;
     border-radius: 999px;
+}
+
+html[data-theme="light"] .btn--accent {
+    background: #ae481a;
+    border-color: #ae481a;
+}
+
+html[data-theme="light"] .btn--accent:hover {
+    background: #913a14;
 }
 
 .btn--accent:hover {
