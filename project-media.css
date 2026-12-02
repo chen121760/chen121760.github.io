@@ -247,3 +247,19 @@ body:has(.lightbox[open]) { overflow: hidden; }
     from { transform: translateY(105%); }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name-line.is-typing::after {
+    content: "";
+    display: inline-block;
+    height: .85em;
+    border-left: .045em solid currentColor;
+    margin-left: .04em;
+    vertical-align: -.04em;
+    animation: caret-blink .8s steps(1, end) infinite;
+  }
+
+  @keyframes caret-blink {
+    50% { opacity: 0; }
+  }
+}

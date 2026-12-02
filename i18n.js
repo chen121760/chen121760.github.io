@@ -227,10 +227,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const langSwitch = document.getElementById('lang-toggle');
 
   setLanguage(currentLang);
-  document.querySelector('.header__text').classList.add('hero-ready');
 
-  langSwitch.addEventListener('click', () => {
-    document.querySelector('.header__text').classList.remove('hero-ready');
-    setLanguage(currentLang === 'en' ? 'zh' : 'en');
+  const topics = document.querySelector('.header__tagline');
+  let requested = currentLang;
+  let retracting = false;
+
+  langSwitch.addEventListener('click', async () => {
+    requested = requested === 'en' ? 'zh' : 'en';
+    if (retracting) return;
+
+    if (topics.parentElement.classList.contains('hero-ready') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      retracting = true;
+      const lines = Array.from(topics.querySelectorAll('.hero-mask > span')).reverse();
+      await Promise.all(lines.map((line, index) => line.animate([
+        { transform: getComputedStyle(line).transform },
+        { transform: 'translateY(105%)' }
+      ], {
+        duration: 320, delay: index * 80, easing: 'ease-in', fill: 'both'
+      }).finished));
+      retracting = false;
+    }
+    setLanguage(requested);
   });
 });

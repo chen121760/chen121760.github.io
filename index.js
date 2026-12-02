@@ -298,3 +298,43 @@ document.getElementById('copy-email').addEventListener('click', () => {
     }, 1500);
   });
 });
+
+async function introduceName() {
+  const [english, chinese] = document.querySelectorAll('.hero-name-line');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (motion.matches) return;
+
+  const topics = document.querySelector('.header__tagline');
+  topics.style.visibility = 'hidden';
+  const name = english.textContent;
+  const characters = Array.from(chinese.textContent);
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  async function type(element, word) {
+    for (const letter of word) {
+      element.append(letter);
+      await wait(75);
+    }
+  }
+
+  english.textContent = '';
+  chinese.textContent = '';
+  english.classList.add('is-typing');
+  await type(english, name);
+  await wait(350);
+  english.classList.remove('is-typing');
+  chinese.classList.add('is-typing');
+  const syllables = ["chen'", "jia'", "wei'"];
+  for (const [index, syllable] of syllables.entries()) {
+    const current = document.createElement('span');
+    chinese.append(current);
+    await type(current, syllable);
+    await wait(220);
+    current.textContent = characters[index];
+    current.className = 'name-tap';
+    await wait(240);
+  }
+  chinese.classList.remove('is-typing');
+  topics.parentElement.classList.add('hero-ready');
+  topics.style.removeProperty('visibility');
+}
+introduceName();
