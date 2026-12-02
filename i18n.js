@@ -236,18 +236,55 @@ document.addEventListener('DOMContentLoaded', () => {
     requested = requested === 'en' ? 'zh' : 'en';
     if (retracting) return;
 
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setLanguage(requested);
+      return;
+    }
+
+    retracting = true;
+    const labels = Array.from(document.querySelectorAll('[data-i18n]')).filter(el => {
+      const key = el.dataset.i18n;
+      const bounds = el.getBoundingClientRect();
+      return el !== topics && translations.en[key] !== translations.zh[key] &&
+        bounds.height > 0 && bounds.bottom > 0 && bounds.top < innerHeight;
+    });
+    const exits = labels.map(el => el.animate(
+      { opacity: [getComputedStyle(el).opacity, 0] },
+      { duration: 140, easing: 'ease-in', fill: 'forwards' }
+    ));
+    const pending = exits.map(animation => animation.finished);
     if (topics.parentElement.classList.contains('hero-ready') &&
-        !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      retracting = true;
+        topics.getBoundingClientRect().bottom > 0) {
       const lines = Array.from(topics.querySelectorAll('.hero-mask > span')).reverse();
-      await Promise.all(lines.map((line, index) => line.animate([
+      pending.push(...lines.map((line, index) => line.animate([
         { transform: getComputedStyle(line).transform },
         { transform: 'translateY(105%)' }
       ], {
         duration: 320, delay: index * 80, easing: 'ease-in', fill: 'both'
       }).finished));
-      retracting = false;
     }
+    await Promise.all(pending);
+    // Preserve the visible position while translated paragraphs reflow.
+    const panels = Array.from(document.querySelectorAll(
+      '.about__photo-container, .work__text, .work__image-box'
+    ));
+    const before = panels.map(panel => panel.getBoundingClientRect());
     setLanguage(requested);
+    panels.forEach((panel, index) => {
+      const old = before[index];
+      const next = panel.getBoundingClientRect();
+      const x = old.left - next.left;
+      const y = old.top - next.top;
+      if ((!x && !y) || Math.max(old.bottom, next.bottom) <= 0 ||
+          Math.min(old.top, next.top) >= innerHeight) return;
+      panel.animate([
+        { transform: `translate(${x}px, ${y}px)` },
+        { transform: 'translate(0, 0)' }
+      ], { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    });
+    exits.forEach(animation => animation.cancel());
+    labels.forEach(el => el.animate({ opacity: [0, getComputedStyle(el).opacity] },
+      { duration: 180, easing: 'ease-out' }));
+    retracting = false;
   });
 });
